@@ -19,29 +19,47 @@ Every finding carries a `Why it matters` line (what actually breaks if you ignor
 
 ## Install
 
-Two ways to install: **per-repo** (recommended for first-time use) or **global** (available in every project).
+Three ways to install.
 
-### Per-repo install
+### 1. `npx @rgadda/code-performance-agent install` (recommended)
 
-From this project's directory:
+From inside your target repo:
 
 ```bash
+npx @rgadda/code-performance-agent install          # per-repo → ./.claude/
+npx @rgadda/code-performance-agent install --global  # ~/.claude/, available in every repo
+```
+
+Installs the full team: `SKILL.md` (so Claude can auto-trigger on natural-language audit requests), all six sub-agents (`code-scan-coordinator` + 5 language experts), and the `/scan-code` slash command. Idempotent — re-running skips files that already exist; pass `--force` to overwrite.
+
+Run `npx @rgadda/code-performance-agent --help` for all options.
+
+### 2. `npx skills add <owner>/code-performance-agent` (via skills.sh)
+
+```bash
+npx skills add rgadda/code-performance-agent
+```
+
+This installs only the top-level `SKILL.md` into `.claude/skills/code-performance-agent/`. On first activation the skill will prompt you to run `npx @rgadda/code-performance-agent install` to pull in the sub-agents and slash command (those are what actually run the scan).
+
+Use this path if you already use skills.sh to manage your Claude skill inventory.
+
+### 3. Manual copy
+
+If you prefer not to run npx:
+
+```bash
+# per-repo
 cp -R .claude /path/to/target-repo/
+mkdir -p /path/to/target-repo/.claude/skills/code-performance-agent
+cp SKILL.md /path/to/target-repo/.claude/skills/code-performance-agent/
+
+# global
+cp .claude/agents/*.md     ~/.claude/agents/
+cp .claude/commands/*.md   ~/.claude/commands/
+mkdir -p ~/.claude/skills/code-performance-agent
+cp SKILL.md                ~/.claude/skills/code-performance-agent/
 ```
-
-That drops seven agent files under `<target-repo>/.claude/agents/` and one slash command under `<target-repo>/.claude/commands/`. If the target already has a `.claude/` directory, the `cp -R` merges cleanly and leaves existing files (like `settings.local.json`) untouched.
-
-### Global install
-
-Copy just the team into your Claude Code user directory:
-
-```bash
-mkdir -p ~/.claude/agents ~/.claude/commands
-cp .claude/agents/*.md   ~/.claude/agents/
-cp .claude/commands/*.md ~/.claude/commands/
-```
-
-After this, `/scan-code` is available in every Claude Code session on your machine.
 
 ### Verify the install
 
@@ -52,7 +70,7 @@ cd /path/to/target-repo
 claude
 ```
 
-Then type `/` — you should see `scan-code` in the slash-command menu. If not, check that the `.claude/commands/scan-code.md` file is in place.
+Then type `/` — you should see `scan-code` in the slash-command menu. Or just ask in natural language: *"audit this codebase for performance and security issues"* — the skill will pick up the intent and route to the coordinator.
 
 ---
 
