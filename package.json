@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Tiered code audit (performance, security, quality, correctness) for Claude Code. Ships a skill, a coordinator sub-agent, five language experts, and a /scan-code slash command.",
   "bin": {
-    "code-performance-agent": "./bin/install.mjs"
+    "code-performance-agent": "bin/install.mjs"
   },
   "files": [
     "SKILL.md",
